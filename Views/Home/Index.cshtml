@@ -1,0 +1,153 @@
+@model IEnumerable<AirbnbBookingApp.Models.Property>
+
+@{
+    ViewData["Title"] = "Find your next stay";
+}
+
+<section class="hero-section">
+    <div class="hero-bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    <div class="hero-container">
+        <div class="hero-badge">
+            <i class='bx bx-certification'></i>
+            <span>Trusted by over 2 million travellers</span>
+        </div>
+        <h1 class="hero-title">Find your next<br />luxury stay</h1>
+        <p class="hero-subtitle">Discover curated homes and unique spaces designed for ultimate comfort and style.</p>
+        
+        <form class="search-bar" method="get" asp-action="Index">
+            <input type="hidden" name="category" value="@ViewData["Category"]" />
+            <div class="search-field">
+                <label>Where</label>
+                <input type="text" name="location" placeholder="Search destinations" value="@ViewData["Location"]" autocomplete="off" />
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-field">
+                <label>Check in</label>
+                <input type="text" name="checkin" placeholder="Add dates" onfocus="(this.type='date')" onblur="(this.type='text')" />
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-field">
+                <label>Check out</label>
+                <input type="text" name="checkout" placeholder="Add dates" onfocus="(this.type='date')" onblur="(this.type='text')" />
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-field">
+                <label>Who</label>
+                <input type="text" name="guests" placeholder="Add guests" />
+            </div>
+            <button type="submit" class="search-btn" aria-label="Search">
+                <i class='bx bx-search'></i>
+                <span>Search</span>
+            </button>
+        </form>
+
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <span class="stat-number">50K+</span>
+                <span class="stat-label">Unique stays</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+                <span class="stat-number">120+</span>
+                <span class="stat-label">Countries</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+                <span class="stat-number">4.9★</span>
+                <span class="stat-label">Average rating</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="categories">
+    <div class="category-list">
+        @{ var currentCategory = ViewData["Category"]?.ToString(); }
+        <a href="?category=All&location=@ViewData["Location"]" class="category-item @(currentCategory == "All" ? "active" : "")">
+            <i class='bx bx-home-alt'></i>
+            <span>All</span>
+        </a>
+        <a href="?category=Amazing Pools&location=@ViewData["Location"]" class="category-item @(currentCategory == "Amazing Pools" ? "active" : "")">
+            <i class='bx bx-water'></i>
+            <span>Amazing Pools</span>
+        </a>
+        <a href="?category=Cabins&location=@ViewData["Location"]" class="category-item @(currentCategory == "Cabins" ? "active" : "")">
+            <i class='bx bx-landscape'></i>
+            <span>Cabins</span>
+        </a>
+        <a href="?category=City Views&location=@ViewData["Location"]" class="category-item @(currentCategory == "City Views" ? "active" : "")">
+            <i class='bx bx-building'></i>
+            <span>City Views</span>
+        </a>
+        <a href="?category=Beachfront&location=@ViewData["Location"]" class="category-item @(currentCategory == "Beachfront" ? "active" : "")">
+            <i class='bx bx-sun'></i>
+            <span>Beachfront</span>
+        </a>
+        <a href="?category=Desert&location=@ViewData["Location"]" class="category-item @(currentCategory == "Desert" ? "active" : "")">
+            <i class='bx bx-trip'></i>
+            <span>Desert</span>
+        </a>
+    </div>
+</section>
+
+<section class="properties-container">
+    <div class="section-header">
+        <h2 class="section-title">
+            @if (!string.IsNullOrEmpty(currentCategory) && currentCategory != "All")
+            {
+                <span>@currentCategory</span>
+            }
+            else
+            {
+                <span>Featured stays</span>
+            }
+        </h2>
+        <p class="section-subtitle">Hand-picked properties our guests love most</p>
+    </div>
+
+    <div class="property-grid">
+        @if (!Model.Any())
+        {
+            <div class="no-results">
+                <div class="no-results-icon"><i class='bx bx-map-pin'></i></div>
+                <h2>No properties found</h2>
+                <p>Try adjusting your search filters or explore a different category.</p>
+                <a href="/" class="btn-browse">Browse all stays</a>
+            </div>
+        }
+        @foreach (var property in Model)
+        {
+            <div class="property-card-container" style="position: relative;">
+                <a asp-action="Details" asp-route-id="@property.Id" class="property-card-link">
+                    <div class="property-card">
+                        <div class="property-image-wrapper">
+                            <img src="@property.ImageUrl" alt="@property.Title" class="property-image" />
+                            <div class="property-category-badge">@property.Category</div>
+                        </div>
+                        <div class="property-info">
+                            <div class="property-header">
+                                <h3 class="property-location">@property.Location</h3>
+                                <div class="property-rating">
+                                    <i class='bx bxs-star'></i>
+                                    <span>@property.Rating</span>
+                                </div>
+                            </div>
+                            <p class="property-title">@property.Title</p>
+                            <div class="property-price">
+                                <span class="price-amount">$@property.PricePerNight</span>
+                                <span class="price-night"> / night</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                <button class="favorite-btn" data-property-id="@property.Id">
+                    <i class='bx bx-heart'></i>
+                </button>
+            </div>
+        }
+    </div>
+</section>

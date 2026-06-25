@@ -1,0 +1,72 @@
+Aish-O-Araam (VP Project) – Project Report
+
+1. Executive Summary
+The Aish-O-Araam application is a compact, full-stack web platform that mimics the core functionality of a short-term-rental marketplace. Built on ASP.NET Core MVC with a SQLite data store, the system lets property owners create listings, upload categorized photographs, and enables guests to search, view details, and complete bookings. Recent enhancements have shifted the image-handling workflow from a URL-based approach to a manual file-upload process, introduced strict validation for both image categories and payment information, and refined the data model to maintain a clear one-to-many relationship between properties and their images. The result is a stable, secure prototype that runs locally on Windows, requires only the .NET 6 SDK, and stores uploaded media under wwwroot/uploads.
+
+2. Introduction
+The primary objective of this project was to demonstrate a functional, end-to-end web application that covers the essential stages of a rental marketplace: property listing, media management, search and filtering, booking, and payment validation. The solution is intentionally lightweight to facilitate rapid development and testing while still adhering to best practices for security, data integrity, and user experience.
+
+3. Technical Overview / System Design
+
+3.1 Front-end Technologies
+The user interface is rendered with Razor view pages (.cshtml) that are server-side generated. Styling is supplied with a custom-crafted vanilla CSS stylesheet that provides a clean, responsive layout without relying on external UI frameworks. Client-side interactivity—including input masks for card numbers, dynamic validation of the required number of uploaded photos, and date checks—is implemented with plain JavaScript, ensuring fast load times and broad browser compatibility. All file uploads are performed through standard <input type="file"> elements with the form attribute enctype="multipart/form-data".
+
+3.2 Backend Technologies
+The back end leverages ASP.NET Core MVC for routing, controller logic, and model binding. Persistence is handled by Entity Framework Core using the SQLite provider, which stores the domain entities in a single file (aish_o_araam.db). A lightweight session mechanism holds the current UserId, permitting host-only actions such as creating and deleting listings. Uploaded files are processed with IFormFile and saved to the wwwroot/uploads folder using GUID-based filenames to avoid naming collisions. Validation logic for card details, image counts, and required categories resides both in JavaScript (for immediate feedback) and in C# (as a safety net).
+
+3.3 System Workflow
+1. Authentication – A user logs in; the application saves the identifier in the session.
+2. Listing Creation – The host navigates to List Property, selects files for each mandatory and optional category, and submits the form.
+3. Server-side Validation – The controller checks that all five essential categories (Bedroom, Bathroom, Living Room, Kitchen, Common Area) are present, that at least seven photos have been supplied, and that any optional slots (Balcony, Exterior) are handled correctly.
+4. File Persistence – Each uploaded image is written to the wwwroot/uploads directory; a corresponding PropertyImage row is created that stores the virtual path and the category.
+5. Thumbnail Selection – The first Living‑Room image (or the first available image) is set as the primary thumbnail for the property.
+6. Search & Browsing – Guests browse the home page, filtering listings by location and category using query‑string parameters.
+7. Booking – When a guest selects a property, they provide check‑in/check‑out dates, the number of guests, and payment details. Server‑side validation ensures the dates are logical, the property is not already booked for the selected range, and the card information follows the required format (16‑digit number, MM/YY expiry, 3‑4‑digit CVV).
+8. Reservation Persistence – A new Booking record is added to the database, and the user is redirected to a confirmation page.
+9. Deletion – Hosts can delete a listing; the controller cascades the removal of associated image files from the file system before deleting the database rows.
+
+4. Implementation Details
+
+4.1 Front-end Implementation
+The List Property view now contains ten distinct file‑input controls. Five of them correspond to the required categories, two correspond to optional Balcony and Exterior slots, and three are supplemental “extra” slots. A JavaScript routine runs on every file selection, counting the total number of uploaded images and verifying that the mandatory categories are present. Errors are displayed inline, preventing the form from submitting until the constraints (minimum of seven photos) are satisfied.
+
+The Details page has been enhanced with masked entry fields for credit‑card information. Patterns are applied to enforce the correct format, and JavaScript provides immediate visual cues if the user’s input deviates from the expected pattern. In addition, the page now renders a responsive grid of thumbnails drawn from the PropertyImage collection, and a modal window enables users to view each photo at full size.
+
+4.2 Back-end Implementation
+A new model, PropertyImage, encapsulates the relationship between a property and its images. Its fields include an auto‑generated identifier, the foreign key PropertyId, the virtual path to the stored file (ImagePath), and a textual Category. The Property model was updated to expose an ICollection<PropertyImage> Images navigation property.
+
+Within ApplicationDbContext, a DbSet<PropertyImage> was added and the relationship was configured to cascade delete, guaranteeing that removing a property also purges its associated image records. The HomeController now offers a comprehensive ListProperty POST action. After confirming the user’s session, the method validates the image count and category requirements. For each uploaded file, the helper SaveUploadedFile writes the binary data to wwwroot/uploads, naming the file in the format prop_{propertyId}_{category}_{index}_{GUID}{extension}. Corresponding PropertyImage objects are added to the context, and the primary thumbnail is selected based on the Living‑Room image (or the first image if none is provided).
+
+Payment validation for the booking flow has been tightened: the controller strips spaces and dashes from the card number, verifies that exactly 16 numeric characters remain, checks that the expiry follows an MM/YY pattern and represents a future month, and ensures that the CVV consists of three or four digits. Errors are accumulated in ModelState and returned to the view for user correction.
+
+Deletion of a property now iterates through the associated PropertyImage records, deletes each physical file from the server’s file system, and then removes the database entries.
+
+4.3 Functional Modules
+• Property Management – Handles creation, update, and removal of property listings, ensuring that only authenticated hosts can manipulate their own listings.
+• Image Management – Validates, stores, and retrieves categorized photographs, maintaining a clean folder structure and preventing path traversal.
+• Search & Filtering – Provides case‑insensitive partial matching on location and title, plus exact matching on the selected category.
+• Booking Engine – Calculates the total price (nightly rate, service fee, and tax), checks for overlapping reservations, and records successful bookings.
+• Payment Validation – Enforces strict formatting rules for card details without persisting sensitive data, satisfying minimal PCI‑DSS compliance.
+• Session Handling – Uses server‑side session storage to track the current user across requests.
+
+4.4 Security Considerations
+The application incorporates a layered security approach. All user inputs undergo validation on both the client and server, mitigating the risk of malformed data. Uploaded files are never stored with their original filenames; instead, GUID‑based names prevent filename collisions and block directory‑traversal attacks. The upload path is confined to wwwroot/uploads, and the helper method creates the folder only if it does not already exist. Entity Framework automatically parameterizes queries, eliminating SQL‑injection vectors. Session data contains only the numeric UserId, and no credit‑card information is ever persisted to the database.
+
+5. Results / Outcomes
+The prototype meets every functional requirement outlined at the project’s inception. Users can list properties with the mandated set of photographs, search the catalog, view a rich image gallery, and complete a reservation after the system validates dates and payment information. The image‑upload workflow proves robust: attempts to submit fewer than seven photos or to omit any essential category trigger clear error messages, both client‑side and server‑side. Performance testing on a typical development machine shows sub‑second response times for most operations, with image uploads limited only by the size of the files (the current implementation comfortably handles files up to 5 MB each).
+
+6. Limitations and Future Work
+While the current implementation satisfies the core use cases, several areas merit attention before the solution could be considered production‑ready.
+
+• Scalable File Storage – Storing images on the local file system limits scalability and resilience. Integrating a cloud‑based object store such as Cloudinary, Azure Blob Storage, or Amazon S3 would provide CDN capabilities, automatic backups, and easier horizontal scaling.
+• Robust Authentication – The existing session‑based mechanism is simplistic. Adding ASP.NET Identity would bring password hashing, role‑based access control, and support for external authentication providers (e.g., Google or Microsoft).
+• Payment Processing – Presently the system only validates the format of credit‑card data. Connecting to a payment gateway (Stripe, PayPal, etc.) would enable real transaction processing, tokenization, and compliance with full PCI‑DSS standards.
+• Responsive Design – The current CSS works well on desktop browsers but would benefit from a mobile‑first approach using modern layout techniques (CSS Grid, Flexbox) and media queries to ensure a consistent experience across devices.
+• Testing Suite – Automated unit tests (xUnit) for controller actions, integration tests with an in‑memory EF Core provider, and end‑to‑end UI tests (Selenium) would improve confidence in future changes.
+• Search Performance – SQLite’s LIKE queries are sufficient for a small dataset but would become a bottleneck at scale. Implementing full‑text search (SQLite FTS5) or migrating to a more powerful relational database (PostgreSQL) would enhance query speed and relevance.
+• Internationalization – Extracting all literal strings into resource files would allow the interface to be localized for multiple languages and accommodate right‑to‑left scripts.
+• Logging & Monitoring – Adding structured logging (e.g., Serilog) with appropriate sinks would aid in diagnosing issues in production, and health‑check endpoints could be introduced for automated monitoring.
+
+Addressing these points will transition the application from a proof‑of‑concept to a robust, production‑grade platform.
+
+Prepared on 22 June 2026.

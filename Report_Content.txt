@@ -1,0 +1,297 @@
+Aish-O-Araam: Vacation Property Booking Platform
+Project Report
+
+Project Name: Aish-O-Araam — Vacation Property Booking Web Application
+Technology Stack: ASP.NET Core MVC 8.0 · Entity Framework Core · SQLite
+Date: June 2026
+
+
+TABLE OF CONTENTS
+
+1. Executive Summary
+2. Introduction
+3. Technical Overview / System Design
+   3.1 Front-end Technologies
+   3.2 Backend Technologies
+   3.3 System Workflow
+4. Implementation Details
+   4.1 Frontend Implementation
+   4.2 Backend Implementation
+   4.3 Functional Modules
+   4.4 Security Considerations
+5. Results / Outcomes
+6. Limitations and Future Work
+7. Conclusion
+
+
+1. EXECUTIVE SUMMARY
+
+Aish-O-Araam (Urdu: Comfort and Ease) is a full-stack vacation property booking web application inspired by the Airbnb platform. Built using the ASP.NET Core MVC 8.0 framework on .NET 8, the application enables users to browse, list, and book unique holiday accommodations across global destinations — from overwater bungalows in the Maldives to glass villas in Bali.
+
+The platform delivers a complete two-sided marketplace: guests can search and filter available properties, view detailed photo galleries, and make bookings with simulated payment processing, while hosts can list their own properties with categorised photo uploads and manage or remove their listings at will.
+
+The system was designed with a clean MVC separation of concerns, leveraging Entity Framework Core for database operations against a lightweight SQLite database, and session-based authentication with SHA-256 password hashing. The application was seeded with 20 curated global properties spread across 8 categories, demonstrating the full end-to-end user journey from registration through to booking confirmation.
+
+Key achievements include:
+
+- A responsive, Airbnb-inspired frontend with dynamic property filtering by location and category.
+- A robust booking engine with multi-step server-side validation (date conflicts, payment card format, host self-booking prevention).
+- A host-facing property listing workflow requiring a minimum of 7 categorised photo uploads.
+- Session-based user authentication with auto-login on registration.
+- Database-level cascade delete ensuring referential integrity.
+
+
+2. INTRODUCTION
+
+The global short-term rental market has grown significantly in recent years, driven by platforms that connect property owners directly with travellers seeking unique and personalised accommodation. This project, Aish-O-Araam, was developed to simulate such a platform — demonstrating how a fully functional, two-sided property marketplace can be built using modern web technologies.
+
+The primary goal of the project was to design and implement a feature-rich web application that supports the complete lifecycle of a property rental: user account management, property listing with photographic evidence, guest booking with availability enforcement, and post-booking record keeping. A secondary goal was to apply best practices in web application architecture, including the Model-View-Controller (MVC) pattern, Object-Relational Mapping (ORM), and server-side input validation.
+
+The project name — "Aish-O-Araam" — is an Urdu phrase meaning comfort and ease, reflecting the platform's core value proposition: making it effortless to find and book extraordinary places to stay.
+
+Objectives:
+
+1. Build a working full-stack web application using the ASP.NET Core MVC framework.
+2. Implement a relational data model covering users, properties, bookings, and images.
+3. Enforce business rules through server-side validation (date logic, payment validation, conflict detection).
+4. Provide a host dashboard for listing and managing rental properties.
+5. Deliver a visually polished, responsive user interface modelled on modern booking platforms.
+
+
+3. TECHNICAL OVERVIEW / SYSTEM DESIGN
+
+3.1 Front-end Technologies
+
+The frontend of Aish-O-Araam is built using the Razor View Engine, ASP.NET Core's server-side templating system, which allows C# logic to be embedded directly into HTML markup (.cshtml files). This approach ensures that all data rendering occurs on the server before the page is delivered to the browser, improving initial load time and eliminating the need for a separate frontend framework.
+
+At the structural level, the application uses HTML5 to construct semantically meaningful page layouts, with proper use of elements such as forms, sections, and navigation landmarks. All visual styling is handled through CSS3, which controls the responsive grid layout for property listings, card designs, image galleries, and the overall colour scheme and typography. JavaScript is used selectively for client-side interactivity — primarily for the property image gallery carousel on the detail page, dynamic form behaviour, and real-time input hints such as card number formatting.
+
+The Razor pages make extensive use of ASP.NET Tag Helpers, which are special HTML attributes recognised by the Razor engine at compile time. Tag Helpers are used to generate correct form action URLs, bind model properties to input fields, inject anti-forgery tokens automatically, and produce anchor links that respect the application's routing configuration — all without writing manual JavaScript or string-based URL construction.
+
+The application is structured across nine distinct Razor view files. The home page (Index.cshtml) renders a browsable grid of property cards with a search bar and a horizontal category filter strip. The detail page (Details.cshtml) presents the full property profile including a room-category image gallery and the booking form. After a successful reservation, users are redirected to BookingSuccess.cshtml, which displays a confirmation summary. The MyBookings.cshtml page shows the logged-in guest's full reservation history, while MyListings.cshtml acts as the host's dashboard for viewing and deleting their own properties. The ListProperty.cshtml view presents the multi-section property submission form with categorised image upload slots. Authentication is handled by dedicated Login.cshtml and Register.cshtml views under the Account folder.
+
+All pages share a common master layout defined in Shared/_Layout.cshtml, which renders the navigation bar and footer. The navigation bar dynamically adapts based on session state — showing guest-facing links such as "My Bookings" and "Log Out" when a user is authenticated, and login or register links when no session is active.
+
+
+3.2 Backend Technologies
+
+The backend of Aish-O-Araam is built on ASP.NET Core MVC 8.0, running on .NET 8 — Microsoft's long-term support (LTS) release. ASP.NET Core MVC was chosen for its mature routing system, built-in dependency injection container, middleware pipeline, and native Razor integration, all of which make it well-suited for a data-driven web application of this nature. The framework organises the application around the Model-View-Controller pattern, where Models represent the data structures and business rules, Controllers process incoming HTTP requests and orchestrate logic, and Views render the final HTML responses.
+
+For database access, the application uses Entity Framework Core 8.0.11 — Microsoft's modern Object-Relational Mapper (ORM). EF Core allows the application to interact with the database entirely through strongly-typed C# objects and LINQ queries, without writing raw SQL. The underlying database engine is SQLite, a lightweight, file-based relational database stored as a single file (aish_o_araam.db) in the project root. The Microsoft.EntityFrameworkCore.Sqlite provider (version 8.0.11) acts as the bridge between EF Core and the SQLite engine. EF Core's EnsureCreated() method is called on startup to automatically provision the database schema from the model definitions if it does not yet exist, and the Program.cs startup block seeds it with default users and properties on first run.
+
+User authentication is managed through ASP.NET Core's Session Middleware, which stores server-side session data keyed to a browser cookie. This avoids transmitting sensitive user information to the client. The session is backed by a distributed memory cache and is configured with an 8-hour idle timeout. Password security is implemented using SHA-256 from the System.Security.Cryptography namespace, applying a fixed application-level salt before hashing and storing user passwords — ensuring that plaintext credentials are never persisted to the database.
+
+File uploads for property images are handled using the IFormFile interface provided by ASP.NET Core, which abstracts the multipart/form-data HTTP body and exposes each uploaded file as a typed stream. Uploaded files are saved to the wwwroot/uploads/ directory under uniquely generated filenames and their web-accessible paths are stored in the database.
+
+The application's services are wired together through ASP.NET Core's built-in Dependency Injection container. The ApplicationDbContext is registered as a scoped service — meaning a new instance is created per HTTP request — and injected into both controllers automatically. The ILogger<HomeController> is similarly injected, enabling structured logging throughout the request lifecycle.
+
+
+3.3 System Workflow
+
+The application follows a standard request-response cycle augmented with server-side session state. Every user interaction passes through a defined sequence of layers before a response is returned to the browser:
+
+- Browser Request: Every interaction begins with the user's browser sending an HTTP request — either a GET (to load a page) or a POST (to submit a form). The URL pattern determines which part of the application handles the request.
+
+- Routing: ASP.NET Core's routing middleware, configured in Program.cs with the pattern {controller=Home}/{action=Index}/{id?}, parses the incoming URL and maps it to the appropriate controller and action method. For example, a request to /Home/Details/3 is routed to the Details action of the HomeController with an id of 3.
+
+- Session Check: Before executing any protected action (such as booking or listing a property), the controller checks the server-side session for a valid UserId key. If no session is found, the user is redirected to the login page with a returnUrl parameter, ensuring they are sent back to their intended destination after authenticating.
+
+- Controller Logic: The appropriate controller action executes the core business logic — this includes reading query parameters, validating form inputs, enforcing business rules (such as date conflict checks, card format validation, or host self-booking prevention), and deciding what should happen next (redirect, render a view, or return an error).
+
+- Database Access via EF Core: When data needs to be read or written, the controller interacts with the ApplicationDbContext, which is injected via dependency injection. LINQ queries written in C# are automatically translated by Entity Framework Core into SQL statements and executed against the SQLite database file (aish_o_araam.db).
+
+- Data Returned to Controller: EF Core materialises the query results into strongly-typed C# model objects (e.g., Property, Booking, User) and returns them to the controller. The controller may then package this data into ViewData entries or pass the model directly to the view.
+
+- Razor View Rendering: The controller passes the data to the corresponding .cshtml Razor view. The Razor engine processes the template on the server — executing embedded C# expressions, resolving Tag Helpers, and merging model data into the HTML — producing a fully rendered HTML page.
+
+- HTTP Response: The completed HTML is sent back to the browser as an HTTP response. The browser renders the page for the user, completing the request-response cycle.
+
+- Session Persistence: Throughout all of this, the user's authenticated identity is maintained via the .AishOAraam.Session cookie. This cookie is HttpOnly (inaccessible to JavaScript), uses SameSite=Lax to limit cross-site transmission, and expires after 8 hours of inactivity — ensuring both usability and security across the session lifecycle.
+
+
+4. IMPLEMENTATION DETAILS
+
+4.1 Frontend Implementation
+
+Home Page (Index)
+
+The home page (Index.cshtml) renders a responsive grid of property cards. Each card displays the property's thumbnail image, title, location, star rating, and price per night. A search bar at the top accepts a free-text location query, and a horizontal category pill bar allows filtering by types such as "Amazing Pools", "Cabins", "Beachfront", "Castles", "Treehouses", "Arctic", "Desert", "Design", and "City Views". Both filters submit as GET parameters to the Index action, where they are applied as LINQ Where clauses against the database.
+
+Property Details Page
+
+The Details.cshtml view presents a full property profile: a multi-image gallery categorised by room type (Bedroom, Bathroom, Living Room, Kitchen, Common Area, Balcony, Exterior), a description panel, host information, and a booking form. The booking form collects check-in/check-out dates, guest count, and payment card details (number, expiry, CVV). All form fields post to the Book action where server-side validation is applied before any database write occurs.
+
+List a Property Page
+
+The ListProperty.cshtml view presents a structured multi-section form for hosts. It collects property metadata (title, location, category, description, price per night) and categorised image uploads for Bedroom, Bathroom, Living Room, Kitchen, and Common Area (all required), plus optional Balcony, Exterior, and up to 3 extra images. The form enforces a minimum of 7 total photo uploads and all 5 essential categories before submission is accepted.
+
+My Listings Dashboard
+
+The MyListings.cshtml view displays all properties owned by the currently logged-in host in a card grid. Each card includes a delete button that posts to the DeleteProperty action, which removes the property and its associated uploaded image files from the server filesystem before deleting the database record.
+
+My Bookings Page
+
+The MyBookings.cshtml view lists all reservations made by the current user, ordered by most recently booked. Each entry shows the property name, check-in/check-out dates, guest count, and total price paid.
+
+
+4.2 Backend Implementation
+
+HomeController
+
+The HomeController is the primary controller of the application, responsible for handling all property browsing, booking, and host management actions. The Index action responds to GET requests and serves the home page, applying optional location and category filters to the property query before returning the filtered list to the view. The Details action loads a single property by its ID, including its associated images via EF Core's Include method, and returns the full property profile to the detail page.
+
+When a guest submits the booking form, the POST Book action takes over. It verifies the user's session, validates all date inputs, checks for host self-booking, validates payment card details, and checks for date-range conflicts with existing bookings before persisting the new Booking record to the database. On success, it redirects to the BookingSuccess action, which loads the confirmed booking details and verifies that the session user matches the booking owner before rendering the confirmation page. The MyBookings action retrieves all bookings belonging to the currently logged-in user, ordered by most recently made, and presents them in a history view.
+
+For host-side functionality, the GET ListProperty action renders the property submission form for authenticated users, redirecting to login if no session is found. Its POST counterpart validates the uploaded images — requiring all five essential room categories and a minimum of seven photos in total — before saving the new property to the database and processing each uploaded file through the SaveUploadedFile helper. The MyListings action returns all properties owned by the current host, and the POST DeleteProperty action removes a specified property along with its associated image files from the filesystem, enforcing ownership by filtering on both Id and HostId before deleting.
+
+AccountController
+
+The AccountController manages the full authentication lifecycle. The GET Login action renders the login form, but first checks whether a session already exists and redirects authenticated users directly to the home page to avoid redundant logins. The POST Login action hashes the submitted password using SHA-256 and compares it against the stored hash in the database; on a successful match, it writes the user's Id, FullName, and Email into the session and redirects to the originally requested page via returnUrl.
+
+The GET Register action similarly renders the registration form and redirects already-authenticated users away. The POST Register action validates the submitted form data, checks that the two password fields match and that the user has agreed to the terms of service, queries the database to ensure the email address is not already registered, and then creates and saves the new User record with a hashed password. The newly registered user is immediately logged in by setting their session — eliminating the need for a separate login step after sign-up. The POST Logout action clears the entire session and redirects the user to the login page.
+
+ApplicationDbContext
+
+The ApplicationDbContext exposes four DbSet<T> collections mapped to SQLite tables: Users stores registered user accounts, Properties stores all property listings, Bookings stores reservation records with foreign keys linking to both Properties and Users, and PropertyImages stores the categorised image paths associated with each property. Cascade delete is configured via OnModelCreating so that deleting a Property automatically removes its associated Bookings and PropertyImages records, and deleting a User cascades to their Bookings, maintaining full referential integrity without manual cleanup.
+
+Price Calculation
+
+The total booking price is computed as:
+
+    Total Price = (PricePerNight x Nights) + $50 Service Fee + 15% Tax on Base Price
+
+Where the service fee is a flat $50 and the tax is rounded to the nearest dollar.
+
+
+4.3 Functional Modules
+
+Search and Filtering Module
+
+Location search performs a case-insensitive substring match against both the Location and Title fields of a property, allowing guests to search by city name or property name. Category filtering applies an exact string match against the Category field. Both filters are composable and applied as LINQ predicates on the IQueryable<Property> before materialising results.
+
+Booking and Availability Module
+
+Before a booking is saved, the system checks for date-range overlap with existing bookings for the same property using the standard interval overlap condition:
+
+    Overlaps = (ExistingCheckIn < NewCheckOut) AND (NewCheckIn < ExistingCheckOut)
+
+This ensures that no two bookings for the same property can have overlapping date ranges, implementing a basic availability calendar at the database level.
+
+Image Upload Module
+
+The SaveUploadedFile helper method saves uploaded images to the wwwroot/uploads/ directory with a deterministic filename format:
+
+    prop_{PropertyId}_{Category}_{Index}_{Guid}.{extension}
+
+The GUID component ensures filename uniqueness even for concurrent uploads. The returned relative URL (/uploads/filename) is stored in the PropertyImages table. On property deletion, the DeleteProperty action iterates over all associated PropertyImage records and deletes the physical files before removing the database records.
+
+Property Seeding Module
+
+On application startup, Program.cs seeds the database with 3 default users and 20 globally diverse properties spanning 8 categories. Each seeded property is also given 7 standard room-category images from Unsplash, establishing a rich demonstration dataset without requiring manual data entry.
+
+
+4.4 Security Considerations
+
+Password Hashing
+
+User passwords are never stored in plaintext. The PasswordHasher helper applies SHA-256 hashing with a fixed application-level salt (aish-o-araam-salt) before storing the hash in the database. On login, the submitted password is hashed identically and compared against the stored hash.
+
+Session-Based Authentication
+
+Authentication state is maintained through ASP.NET Core's server-side session mechanism. On successful login or registration, the user's Id, FullName, and Email are written to the session store. All protected actions check for the presence of the "UserId" session key and redirect unauthenticated users to the login page with a returnUrl parameter for seamless post-login redirection.
+
+Anti-Forgery Tokens
+
+All POST actions that modify state (Login, Register, Logout) are decorated with the [ValidateAntiForgeryToken] attribute, and corresponding Razor forms include the anti-forgery token tag helper. This protects against Cross-Site Request Forgery (CSRF) attacks by validating a hidden cryptographic token on every state-changing request.
+
+Host Self-Booking Prevention
+
+The booking logic explicitly checks whether the HostId of the target property matches the authenticated user's UserId. If they match, the booking is rejected with a user-facing error message ("You cannot reserve your own property."), preventing hosts from artificially inflating their booking records.
+
+Ownership Enforcement on Delete
+
+The DeleteProperty action queries for properties filtered by both Id and HostId == userId, ensuring that a logged-in user can only delete their own properties even if they manipulate the request payload.
+
+Session Cookie Hardening
+
+The session cookie is configured with HttpOnly = true (prevents JavaScript access to the cookie, mitigating XSS-based session theft), SameSite = Lax (restricts cross-site cookie transmission), IsEssential = true (ensures the session cookie is not withheld by consent middleware), and an 8-hour idle timeout (automatically expires sessions after prolonged inactivity).
+
+Local URL Validation
+
+After login, the returnUrl redirect is validated with Url.IsLocalUrl(returnUrl) before performing the redirect, preventing Open Redirect attacks where an attacker could redirect users to a malicious external site.
+
+
+5. RESULTS / OUTCOMES
+
+The Aish-O-Araam application was successfully implemented as a fully functional vacation property booking platform. The following outcomes were achieved across all major areas of development.
+
+Functional Completeness
+
+All core platform features were implemented and verified end to end. The user authentication system — covering registration, login, session management, and logout — works correctly, with session state persisting across page navigations and automatically expiring after 8 hours of inactivity. The property browsing experience is fully functional, supporting both free-text location search and category-based filtering, with results dynamically queried from the database on each request.
+
+The property detail page successfully loads full room-category image galleries alongside the booking form. The booking pipeline was completed in its entirety: guests can select dates, enter guest count and payment details, and submit a reservation that passes through eight layers of server-side validation before being committed to the database. The booking confirmation page correctly displays the reservation summary and is protected against unauthorised access by verifying session ownership. Guests can view their complete booking history through the My Bookings page, with entries ordered by most recent booking date.
+
+On the host side, the property listing form accepts and validates multi-category image uploads, enforcing the minimum seven-photo requirement across five mandatory room categories. New listings are saved to the database with their primary thumbnail automatically selected from the uploaded images. The My Listings dashboard displays all host-owned properties and allows individual listings to be deleted, with the server correctly removing both the database records and the associated physical image files from the filesystem.
+
+Database Seeding
+
+The application seeds 20 diverse properties across 8 categories on first launch, covering destinations including Bali, Santorini, the Maldives, Iceland, Kenya, Japan, Italy, Morocco, Singapore, and the United States. Three default user accounts are also seeded to represent different hosts. Each seeded property is pre-loaded with 7 categorised room images, providing a rich and realistic demonstration dataset without requiring any manual data entry. This seeding runs automatically on startup and only executes when the respective database tables are empty, making the application immediately ready to demonstrate upon first run.
+
+Validation Coverage
+
+The booking system enforces eight distinct server-side validation rules before persisting any data to the database. The system first confirms that the requesting user has an active authenticated session. It then validates that the check-in date is not set in the past, and that the check-out date falls strictly after the check-in date. A business rule check prevents hosts from booking their own properties. Payment card validation covers three fields independently: the card number must be exactly 16 digits, the expiry date must follow MM/YY format and not be in the past, and the CVV must be either 3 or 4 digits. Finally, an availability check queries the database for any existing bookings whose date range overlaps with the requested dates, rejecting the submission if a conflict is found.
+
+Architecture Adherence
+
+The project strictly adheres to the MVC architectural pattern throughout, with a clean and consistent separation between the data layer (models and ApplicationDbContext), the business logic layer (controllers), and the presentation layer (Razor views). Entity Framework Core successfully abstracts all database interactions, with no raw SQL written anywhere in the codebase. Dependency injection is used for all service resolution, and the middleware pipeline is correctly ordered to support routing, static files, session, and authorisation in sequence.
+
+
+6. LIMITATIONS AND FUTURE WORK
+
+While the application achieves its core objectives, several limitations are acknowledged and areas for future improvement identified.
+
+Current Limitations
+
+Password Hashing: SHA-256 with a static salt is used. Industry best practice recommends adaptive hashing algorithms such as BCrypt or Argon2, which are intentionally slow and resistant to brute-force and rainbow table attacks.
+
+No Email Verification: Users are registered and immediately logged in without verifying their email address, leaving the system open to fake account creation.
+
+No Real Payment Processing: The payment form collects card details for validation purposes only; no actual payment gateway (e.g., Stripe, PayPal) is integrated. Card data is not stored.
+
+Session-Only Auth: The application uses server-side sessions rather than JWT or cookie authentication schemes, limiting scalability to a single-server deployment.
+
+No Ratings System: Property ratings are seeded statically and cannot be updated by guests following a stay.
+
+No Search Pagination: All matching properties are returned and rendered in a single page, which may cause performance issues as the property count grows.
+
+Single-file SQLite DB: SQLite is suitable for development and low-traffic scenarios but is not recommended for high-concurrency production deployments.
+
+No Admin Panel: There is no administrative interface for moderating listings, managing users, or reviewing flagged content.
+
+Future Work
+
+1. BCrypt Password Hashing — Replace SHA-256 with BCrypt.Net-Next for secure, adaptive password storage.
+2. Email Verification — Integrate SMTP or a transactional email service (e.g., SendGrid) to send verification emails on registration and booking confirmations.
+3. Payment Gateway Integration — Integrate Stripe's payment API to process real transactions with proper PCI-DSS compliance.
+4. Guest Reviews and Ratings — Allow guests to leave star ratings and written reviews after a completed stay, updating the property's average rating dynamically.
+5. Advanced Search — Add filters for price range, guest count, number of bedrooms, and amenities, along with pagination or infinite scroll.
+6. Map Integration — Embed an interactive map (e.g., Google Maps or Leaflet.js) on the property detail page to display the property's location.
+7. Calendar Availability View — Replace the date input fields with a visual calendar that greyed-out already-booked dates to aid guests in selecting valid date ranges.
+8. Migration to PostgreSQL — Move from SQLite to a production-grade database such as PostgreSQL for scalability, concurrent access, and advanced query features.
+9. ASP.NET Core Identity — Replace the custom session-based authentication with ASP.NET Core Identity for industry-standard authentication, role management, and claims-based authorisation.
+10. Docker Deployment — Containerise the application with Docker and publish to a cloud provider (e.g., Azure App Service, AWS Elastic Beanstalk) for accessible public hosting.
+
+
+7. CONCLUSION
+
+Aish-O-Araam demonstrates that a feature-rich, end-to-end vacation property booking platform can be successfully built using ASP.NET Core MVC and Entity Framework Core within the scope of an academic project. The application implements the full guest and host journey — from account registration and property browsing, through to booking with availability enforcement and host-side listing management — all within a clean, maintainable MVC architecture.
+
+The project reinforced key principles of modern web development: the value of separating concerns across models, views, and controllers; the convenience and safety of ORM-based database access over raw SQL; the critical importance of server-side input validation even when client-side checks are present; and the foundational security measures required in any web application handling user credentials and financial data.
+
+While the current implementation is suitable as a demonstration and learning platform, a path towards a production-ready system has been clearly identified through the limitations and future work outlined above. The modular architecture of the ASP.NET Core framework would make each of these enhancements — real payments, scalable databases, email notifications, advanced search — straightforward to integrate incrementally.
+
+The name Aish-O-Araam embodies the spirit of the application: making the search for comfort and ease in travel as smooth and delightful as possible.
+
+
+Report prepared for the Visual Programming course project.
+Application: AirbnbBookingApp · Framework: ASP.NET Core MVC 8.0 · Database: SQLite via EF Core

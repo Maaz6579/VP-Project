@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (function() {
+            const theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <title>@ViewData["Title"] - Aish-O-Araam</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Boxicons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AirbnbBookingApp.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="app-header">
+        <nav class="navbar custom-navbar">
+            <div class="navbar-container">
+                <a class="brand-logo" asp-area="" asp-controller="Home" asp-action="Index">
+                    <div class="logo-icon">
+                        <i class='bx bxs-home-heart'></i>
+                    </div>
+                    <span>Aish-O-Araam</span>
+                </a>
+                
+                <div class="nav-center">
+                    <a asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">Stays</a>
+                    <a asp-action="MyBookings" class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyBookings" ? "active" : "")">My Bookings</a>
+                    <a asp-action="MyListings" class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyListings" ? "active" : "")">My Listings</a>
+                </div>
+                
+                <div class="nav-right">
+                    <div class="nav-actions">
+                        <a asp-controller="Home" asp-action="ListProperty" class="host-link">List your home</a>
+                        <button class="icon-btn" title="Language"><i class='bx bx-globe'></i></button>
+                    </div>
+
+                    @{
+                        var sessionUser = Context.Session.GetString("UserName") ?? "";
+                        var sessionEmail = Context.Session.GetString("UserEmail") ?? "";
+                        bool isLoggedIn = !string.IsNullOrEmpty(sessionUser);
+                        var initials = isLoggedIn
+                            ? string.Join("", sessionUser.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0].ToString().ToUpper()))
+                            : "?";
+                    }
+
+                    <div class="profile-dropdown">
+                        <i class='bx bx-menu'></i>
+                        <div class="user-avatar" style="@(isLoggedIn ? "background: linear-gradient(135deg, var(--primary), var(--primary-dark)); font-size:0.8rem; font-weight:800; font-family:'Sora',sans-serif;" : "")">
+                            @if (isLoggedIn)
+                            {
+                                <span>@initials</span>
+                            }
+                            else
+                            {
+                                <i class='bx bxs-user-circle'></i>
+                            }
+                        </div>
+                        <div class="dropdown-menu">
+                            @if (isLoggedIn)
+                            {
+                                <div class="dropdown-item" style="padding-bottom:4px;">
+                                    <span style="font-weight:800;font-size:0.92rem;">@sessionUser</span>
+                                    <br/><span style="font-size:0.78rem;color:var(--text-muted);font-weight:500;">@sessionEmail</span>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <a asp-controller="Home" asp-action="MyBookings" class="dropdown-item">My Bookings</a>
+                                <a asp-controller="Home" asp-action="MyListings" class="dropdown-item">My Listings</a>
+                                <a href="#" class="dropdown-item">Account Settings</a>
+                                <div class="dropdown-divider"></div>
+                                <button id="theme-toggle-dropdown" class="dropdown-item theme-toggle-item">
+                                    <span class="theme-text">Theme</span>
+                                    <i class='bx bx-moon'></i>
+                                </button>
+                                <div class="dropdown-divider"></div>
+                                <form asp-controller="Account" asp-action="Logout" method="post" style="margin:0;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="dropdown-item" style="width:100%;text-align:left;color:#f87171;font-weight:700;">
+                                        <i class='bx bx-log-out' style='margin-right:6px;'></i>Sign Out
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a asp-controller="Account" asp-action="Register" class="dropdown-item fw-bold">Sign up</a>
+                                <a asp-controller="Account" asp-action="Login" class="dropdown-item">Log in</a>
+                                <div class="dropdown-divider"></div>
+                                <a asp-controller="Home" asp-action="ListProperty" class="dropdown-item">List your home</a>
+                                <a href="#" class="dropdown-item">Experiences</a>
+                                <div class="dropdown-divider"></div>
+                                <button id="theme-toggle-dropdown" class="dropdown-item theme-toggle-item">
+                                    <span class="theme-text">Theme</span>
+                                    <i class='bx bx-moon'></i>
+                                </button>
+                                <a href="#" class="dropdown-item">Help Center</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    
+    <main role="main" class="main-content">
+        @RenderBody()
+    </main>
+
+    <footer class="app-footer">
+        <!-- Links grid -->
+        <div class="footer-top">
+            <div class="footer-top-inner">
+                <!-- Brand column -->
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <div class="footer-logo-icon"><i class='bx bxs-home-heart'></i></div>
+                        <span class="footer-logo-text">Aish-O-Araam</span>
+                    </div>
+                    <p class="footer-tagline">Discover curated homes and unique stays designed for ultimate comfort and style around the world.</p>
+                    <div class="footer-social">
+                        <a href="#" title="Instagram"><i class='bx bxl-instagram'></i></a>
+                        <a href="#" title="Twitter"><i class='bx bxl-twitter'></i></a>
+                        <a href="#" title="Facebook"><i class='bx bxl-facebook'></i></a>
+                        <a href="#" title="LinkedIn"><i class='bx bxl-linkedin'></i></a>
+                    </div>
+                </div>
+                <!-- Links columns -->
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Safety Information</a></li>
+                        <li><a href="#">Cancellation Options</a></li>
+                        <li><a href="#">Report a Concern</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Community</h4>
+                    <ul>
+                        <li><a href="#">Aish-O-Araam Blog</a></li>
+                        <li><a href="#">For Hosts</a></li>
+                        <li><a href="#">Experiences</a></li>
+                        <li><a href="#">Refer a Friend</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- Copyright strip -->
+        <div class="footer-bottom">
+            <div class="footer-container">
+                <div class="footer-left">
+                    <span>&copy; 2026 Aish-O-Araam, Inc.</span>
+                    <span class="dot">&middot;</span>
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                    <span class="dot">&middot;</span>
+                    <a href="#">Terms</a>
+                    <span class="dot">&middot;</span>
+                    <a href="#">Sitemap</a>
+                </div>
+                <div class="footer-right">
+                    <button class="footer-btn"><i class='bx bx-globe'></i> English (US)</button>
+                    <button class="footer-btn">$ USD</button>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

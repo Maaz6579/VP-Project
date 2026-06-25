@@ -1,0 +1,401 @@
+@model AirbnbBookingApp.Models.Property
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="details-container">
+    <div class="details-header">
+        <h1 class="details-title">@Model.Title</h1>
+        <div class="details-meta">
+            <div class="meta-left">
+                <span class="rating"><i class='bx bxs-star'></i> @Model.Rating</span>
+                <span class="dot">·</span>
+                <a href="#" class="location-link">@Model.Location</a>
+            </div>
+            <div class="meta-right">
+                <button class="action-btn"><i class='bx bx-export'></i> Share</button>
+                <button class="action-btn"><i class='bx bx-heart'></i> Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="image-gallery-grid" style="display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 200px 200px; gap: 10px; margin-bottom: 20px; border-radius: 16px; overflow: hidden; width: 100%;">
+        <!-- Large Main Image -->
+        <div class="gallery-item main-item" style="grid-column: span 1; grid-row: span 2; position: relative; overflow: hidden; background: #eee;">
+            <img src="@Model.ImageUrl" alt="@Model.Title" class="gallery-img" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; cursor: pointer;" />
+            <div style="position: absolute; bottom: 12px; left: 12px; background: rgba(0,0,0,0.6); color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">Main Image</div>
+        </div>
+
+        <!-- 4 Small Categorized Images -->
+        @{
+            var otherImages = Model.Images.Where(img => img.ImagePath != Model.ImageUrl).Take(4).ToList();
+            if (!otherImages.Any())
+            {
+                otherImages = Model.Images.Take(4).ToList();
+            }
+            
+            for (int i = 0; i < 4; i++)
+            {
+                if (i < otherImages.Count)
+                {
+                    var img = otherImages[i];
+                    <div class="gallery-item" style="position: relative; overflow: hidden; background: #eee; height: 200px;">
+                        <img src="@img.ImagePath" alt="@img.Category" class="gallery-img" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; cursor: pointer;" />
+                        <div style="position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.6); color: white; padding: 3px 8px; border-radius: 20px; font-size: 0.7rem; font-weight: 600;">@img.Category</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="gallery-item placeholder-item" style="background: #f3f4f6; display: flex; align-items: center; justify-content: center; height: 200px; color: var(--text-muted);">
+                        <i class='bx bx-image' style="font-size: 2rem;"></i>
+                    </div>
+                }
+            }
+        }
+    </div>
+
+    <!-- View All Photos section -->
+    @if (Model.Images.Count > 0)
+    {
+        <div class="all-photos-toggle" style="margin-top: -10px; margin-bottom: 25px; text-align: right;">
+            <button id="btnShowAllPhotos" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.2s;">
+                <i class='bx bx-grid-alt'></i> Show all @Model.Images.Count photos
+            </button>
+        </div>
+
+        <!-- Hidden Modal overlay for all photos -->
+        <div id="photosModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; overflow-y: auto; padding: 40px 20px;">
+            <div style="max-width: 800px; margin: 0 auto; background: var(--bg-card); border-radius: 24px; padding: 30px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                <button id="btnClosePhotosModal" style="position: absolute; top: 20px; right: 20px; background: #e5e7eb; border: none; font-size: 1.5rem; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #1f2937;">&times;</button>
+                <h2 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 20px; color: var(--text-main);">All Photos</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    @foreach (var img in Model.Images)
+                    {
+                        <div style="position: relative; border-radius: 12px; overflow: hidden; height: 260px; background: #eee;">
+                            <img src="@img.ImagePath" alt="@img.Category" style="width: 100%; height: 100%; object-fit: cover;" />
+                            <div style="position: absolute; top: 12px; left: 12px; background: var(--primary); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">@img.Category</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <style>
+        .gallery-img:hover {
+            transform: scale(1.03);
+        }
+    </style>
+
+    <div class="content-grid">
+        <div class="main-content">
+            <div class="host-info">
+                <h2>Hosted by Aish-O-Araam Premium</h2>
+                <p>Entire villa · 4 guests · 2 bedrooms · 2 beds · 2 baths</p>
+            </div>
+            <hr />
+            <div class="perks">
+                <div class="perk-item">
+                    <i class='bx bx-door-open'></i>
+                    <div>
+                        <h3>Self check-in</h3>
+                        <p>Check yourself in with the keypad.</p>
+                    </div>
+                </div>
+                <div class="perk-item">
+                    <i class='bx bx-medal'></i>
+                    <div>
+                        <h3>Superhost</h3>
+                        <p>Superhosts are experienced, highly rated hosts.</p>
+                    </div>
+                </div>
+                <div class="perk-item">
+                    <i class='bx bx-calendar-x'></i>
+                    <div>
+                        <h3>Free cancellation for 48 hours</h3>
+                        <p>Get a full refund if you change your mind.</p>
+                    </div>
+                </div>
+            </div>
+            <hr />
+            <div class="description">
+                <p>@Model.Description</p>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="booking-card">
+                <div class="price-header">
+                    <span class="price">$@Model.PricePerNight</span>
+                    <span class="per-night">/ night</span>
+                </div>
+
+                <!-- Validation alerts -->
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div class="alert alert-danger" style="border-radius: 12px; font-size: 0.85rem; padding: 10px 14px; margin-top: 15px; margin-bottom: 5px; color: #ef4444; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);">
+                            <i class='bx bx-error-circle' style="vertical-align: middle; margin-right: 4px;"></i>
+                            <span>@error.ErrorMessage</span>
+                        </div>
+                    }
+                }
+
+                <form asp-action="Book" method="post" id="bookingForm">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="booking-inputs">
+                        <div class="date-inputs">
+                            <div class="date-field">
+                                <label>CHECK-IN</label>
+                                <input type="date" name="checkin" id="checkinDate" value="@(ViewData["CheckIn"] != null ? ((DateTime)ViewData["CheckIn"]).ToString("yyyy-MM-dd") : "")" required />
+                            </div>
+                            <div class="date-field">
+                                <label>CHECKOUT</label>
+                                <input type="date" name="checkout" id="checkoutDate" value="@(ViewData["CheckOut"] != null ? ((DateTime)ViewData["CheckOut"]).ToString("yyyy-MM-dd") : "")" required />
+                            </div>
+                        </div>
+                        <div class="guests-field">
+                            <label>GUESTS</label>
+                            <select name="guests">
+                                <option selected="@(ViewData["Guests"]?.ToString() == "1 guest")">1 guest</option>
+                                <option selected="@(ViewData["Guests"]?.ToString() == "2 guests")">2 guests</option>
+                                <option selected="@(ViewData["Guests"]?.ToString() == "3 guests")">3 guests</option>
+                                <option selected="@(ViewData["Guests"]?.ToString() == "4 guests")">4 guests</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="payment-section">
+                        <h3>Payment Method (Mock)</h3>
+                        <div class="mock-card">
+                            <input type="text" name="cardNumber" id="cardNumberInput" placeholder="Card Number (16 digits)" class="mock-input" value="@ViewData["CardNumber"]" required autocomplete="off" />
+                            <div class="card-row">
+                                <input type="text" name="cardExpiry" id="cardExpiryInput" placeholder="MM/YY" class="mock-input" value="@ViewData["CardExpiry"]" required autocomplete="off" />
+                                <input type="text" name="cardCvv" id="cardCvvInput" placeholder="CVV" class="mock-input" value="@ViewData["CardCvv"]" required autocomplete="off" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="book-btn">Reserve Now</button>
+                    <p class="charge-notice">You won't be charged yet</p>
+                </form>
+
+                <div class="price-breakdown" id="priceBreakdown" style="display: none; margin-top: 20px;">
+                    <div class="price-row">
+                        <span id="nightsBreakdownLabel">$@Model.PricePerNight x 0 nights</span>
+                        <span id="nightsBreakdownCost">$0</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Cleaning fee</span>
+                        <span>$50</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Service fee</span>
+                        <span id="serviceFeeLabel">$0</span>
+                    </div>
+                    <hr />
+                    <div class="price-row total">
+                        <span>Total</span>
+                        <span id="totalCostLabel">$0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const checkinInput = document.getElementById('checkinDate');
+        const checkoutInput = document.getElementById('checkoutDate');
+        const nightsLabel = document.getElementById('nightsBreakdownLabel');
+        const nightsCost = document.getElementById('nightsBreakdownCost');
+        const serviceFeeLabel = document.getElementById('serviceFeeLabel');
+        const totalLabel = document.getElementById('totalCostLabel');
+        const breakdownDiv = document.getElementById('priceBreakdown');
+        const pricePerNight = @Model.PricePerNight;
+
+        // 1. Prevent selecting past dates for check-in
+        const todayStr = new Date().toISOString().split('T')[0];
+        checkinInput.min = todayStr;
+
+        function updatePricing() {
+            const checkinVal = checkinInput.value;
+            const checkoutVal = checkoutInput.value;
+
+            if (checkinVal) {
+                // Checkout must be at least checkin + 1 day
+                const nextDay = new Date(checkinVal);
+                nextDay.setDate(nextDay.getDate() + 1);
+                checkoutInput.min = nextDay.toISOString().split('T')[0];
+            }
+
+            if (checkinVal && checkoutVal) {
+                const checkinDate = new Date(checkinVal);
+                const checkoutDate = new Date(checkoutVal);
+                const timeDiff = checkoutDate.getTime() - checkinDate.getTime();
+                const nights = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+                if (nights > 0) {
+                    const basePrice = pricePerNight * nights;
+                    const cleaningFee = 50;
+                    const serviceFee = Math.round(basePrice * 0.15);
+                    const total = basePrice + cleaningFee + serviceFee;
+
+                    // Update DOM elements
+                    nightsLabel.innerText = `$${pricePerNight} x ${nights} night${nights > 1 ? 's' : ''}`;
+                    nightsCost.innerText = `$${basePrice}`;
+                    serviceFeeLabel.innerText = `$${serviceFee}`;
+                    totalLabel.innerText = `$${total}`;
+
+                    // Show breakdown
+                    breakdownDiv.style.display = 'block';
+                } else {
+                    breakdownDiv.style.display = 'none';
+                }
+            } else {
+                breakdownDiv.style.display = 'none';
+            }
+        }
+
+        checkinInput.addEventListener('change', updatePricing);
+        checkoutInput.addEventListener('change', updatePricing);
+
+        // --- Credit Card Formatting and Validation ---
+        const cardNumInput = document.getElementById('cardNumberInput');
+        const cardExpInput = document.getElementById('cardExpiryInput');
+        const cardCvvInput = document.getElementById('cardCvvInput');
+        const bookingForm = document.getElementById('bookingForm');
+
+        // Formats Card Number: digits only, limit 16, insert space every 4 digits
+        cardNumInput.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            if (val.length > 16) {
+                val = val.substring(0, 16);
+            }
+            let formatted = val.match(/.{1,4}/g)?.join(' ') || val;
+            e.target.value = formatted;
+        });
+
+        // Formats Expiry: digits only, limit 4, insert slash after 2 digits
+        cardExpInput.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            if (val.length > 4) {
+                val = val.substring(0, 4);
+            }
+            if (val.length > 2) {
+                val = val.substring(0, 2) + '/' + val.substring(2);
+            }
+            e.target.value = val;
+        });
+
+        // Formats CVV: digits only, limit 4 digits
+        cardCvvInput.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            if (val.length > 4) {
+                val = val.substring(0, 4);
+            }
+            e.target.value = val;
+        });
+
+        // Perform custom client-side validation on form submit
+        bookingForm.addEventListener('submit', (e) => {
+            const cardNum = cardNumInput.value.replace(/\s+/g, '');
+            const cardExp = cardExpInput.value;
+            const cardCvv = cardCvvInput.value;
+
+            let errors = [];
+
+            // Card Number check
+            if (!/^\d{16}$/.test(cardNum)) {
+                errors.push("Card Number must be exactly 16 digits.");
+            }
+
+            // Expiry Date check (MM/YY)
+            if (!/^\d{2}\/\d{2}$/.test(cardExp)) {
+                errors.push("Expiry Date must be in MM/YY format.");
+            } else {
+                const parts = cardExp.split('/');
+                const month = parseInt(parts[0], 10);
+                const year = parseInt("20" + parts[1], 10);
+
+                if (month < 1 || month > 12) {
+                    errors.push("Expiry Month must be between 01 and 12.");
+                } else {
+                    const now = new Date();
+                    const currentYear = now.getFullYear();
+                    // Set current date to start of month for comparison
+                    const currentMonth = now.getMonth() + 1;
+
+                    if (year < currentYear || (year === currentYear && month < currentMonth)) {
+                        errors.push("The card expiry date cannot be in the past.");
+                    }
+                }
+            }
+
+            // CVV check
+            if (!/^\d{3,4}$/.test(cardCvv)) {
+                errors.push("CVV must be 3 or 4 digits.");
+            }
+
+            if (errors.length > 0) {
+                e.preventDefault();
+                
+                // Remove any existing client-side alert first
+                const existingAlert = document.getElementById('clientSideAlert');
+                if (existingAlert) {
+                    existingAlert.remove();
+                }
+
+                // Create alert box above form/submit button
+                const alertDiv = document.createElement('div');
+                alertDiv.id = 'clientSideAlert';
+                alertDiv.className = 'alert alert-danger';
+                alertDiv.style.cssText = "border-radius: 12px; font-size: 0.85rem; padding: 10px 14px; margin-top: 15px; margin-bottom: 15px; color: #ef4444; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);";
+                
+                let listHtml = "<i class='bx bx-error-circle' style='vertical-align: middle; margin-right: 4px;'></i><strong>Please correct payment details:</strong><ul style='margin: 5px 0 0 20px; padding: 0;'>";
+                errors.forEach(err => {
+                    listHtml += `<li>${err}</li>`;
+                });
+                listHtml += "</ul>";
+                alertDiv.innerHTML = listHtml;
+
+                // Insert alert before the book-btn
+                const bookBtn = document.querySelector('.book-btn');
+                bookBtn.parentNode.insertBefore(alertDiv, bookBtn);
+                
+                // Scroll the card into view if needed
+                alertDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
+
+        // --- Photo Gallery Modal Toggle ---
+        const btnShowAll = document.getElementById('btnShowAllPhotos');
+        const modal = document.getElementById('photosModal');
+        const btnClose = document.getElementById('btnClosePhotosModal');
+
+        if (btnShowAll && modal && btnClose) {
+            btnShowAll.addEventListener('click', () => {
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            });
+
+            btnClose.addEventListener('click', () => {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                }
+            });
+        }
+    });
+</script>
+}

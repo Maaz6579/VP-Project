@@ -1,0 +1,58 @@
+@model IEnumerable<AirbnbBookingApp.Models.Booking>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="bookings-page-container">
+    <h1 class="page-title">My Bookings</h1>
+    
+    @if (!Model.Any())
+    {
+        <div class="empty-bookings">
+            <i class='bx bx-calendar-x'></i>
+            <h2>No bookings yet</h2>
+            <p>You haven't booked any trips yet. Start exploring and find your perfect stay!</p>
+            <a asp-action="Index" class="btn-primary">Explore Destinations</a>
+        </div>
+    }
+    else
+    {
+        <div class="bookings-list">
+            @foreach (var booking in Model)
+            {
+                <div class="booking-item-card">
+                    <div class="booking-img">
+                        <img src="@booking.Property?.ImageUrl" alt="@booking.Property?.Title" />
+                    </div>
+                    <div class="booking-details">
+                        <div class="details-top">
+                            <span class="category-tag">@booking.Property?.Category</span>
+                            <span class="booking-date">Booked on @booking.BookedAt.ToShortDateString()</span>
+                        </div>
+                        <h2>@booking.Property?.Title</h2>
+                        <p class="location">@booking.Property?.Location</p>
+                        
+                        <div class="booking-stats">
+                            <div class="stat">
+                                <label>DATES</label>
+                                <span>@booking.CheckIn.ToShortDateString() - @booking.CheckOut.ToShortDateString()</span>
+                            </div>
+                            <div class="stat">
+                                <label>GUESTS</label>
+                                <span>@booking.Guests guests</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="booking-price-section">
+                        <div class="price-box">
+                            <label>TOTAL PAID</label>
+                            <span class="total-price">$@booking.TotalPrice</span>
+                        </div>
+                        <a asp-action="Details" asp-route-id="@booking.PropertyId" class="btn-outline">View Listing</a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

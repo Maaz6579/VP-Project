@@ -1,0 +1,32 @@
+@model AirbnbBookingApp.Models.Booking
+
+@{
+    ViewData["Title"] = "Booking Successful";
+}
+
+<div class="success-container">
+    <div class="success-card">
+        <div class="success-icon">
+            <i class='bx bxs-check-circle'></i>
+        </div>
+        <h1>Booking Successful!</h1>
+        <p>Pack your bags! Your stay at <strong>@Model.Property?.Title</strong> in <strong>@Model.Property?.Location</strong> is confirmed.</p>
+        
+        <div class="reservation-details">
+            <img src="@Model.Property?.ImageUrl" alt="@Model.Property?.Title" class="success-img" />
+            <div class="res-info">
+                <h3>Reservation Details</h3>
+                <p>Status: <span class="confirmed-tag">Confirmed</span></p>
+                <p>Check-in: @Model.CheckIn.ToShortDateString()</p>
+                <p>Checkout: @Model.CheckOut.ToShortDateString()</p>
+                <p>Guests: @Model.Guests</p>
+                <p>Total Paid: <strong>$@Model.TotalPrice</strong></p>
+            </div>
+        </div>
+
+        <div class="success-actions">
+            <a asp-action="Index" class="btn-primary">Return Home</a>
+            <button class="btn-secondary" onclick="window.print()">Print Receipt</button>
+        </div>
+    </div>
+</div>

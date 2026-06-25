@@ -1,0 +1,347 @@
+@model AirbnbBookingApp.Models.Property
+
+@{
+    ViewData["Title"] = "List Your Home";
+}
+
+<div class="list-property-container">
+    <div class="list-property-hero">
+        <div class="hero-content">
+            <h1>Share your space, <span class="highlight">earn more.</span></h1>
+            <p>Join our community of hosts and start your hosting journey today.</p>
+        </div>
+    </div>
+
+    <div class="form-card-container">
+        <div class="form-card">
+            <div class="form-header">
+                <h2>Property Details</h2>
+                <p>Tell us about your amazing place</p>
+            </div>
+
+            <form asp-action="ListProperty" method="post" enctype="multipart/form-data" class="modern-form">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label asp-for="Title">Property Title</label>
+                        <input asp-for="Title" class="form-control" placeholder="e.g. Modern Glass Villa with Ocean View" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Location">Location</label>
+                        <input asp-for="Location" class="form-control" placeholder="City, Country" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Category">Category</label>
+                        <select asp-for="Category" class="form-control" required>
+                            <option value="Amazing Pools">Amazing Pools</option>
+                            <option value="Cabins">Cabins</option>
+                            <option value="City Views">City Views</option>
+                            <option value="Beachfront">Beachfront</option>
+                            <option value="Desert">Desert</option>
+                            <option value="Castles">Castles</option>
+                            <option value="Treehouses">Treehouses</option>
+                            <option value="Design">Design</option>
+                            <option value="Arctic">Arctic</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="PricePerNight">Price per Night ($)</label>
+                        <input asp-for="PricePerNight" type="number" class="form-control" placeholder="100" required />
+                    </div>
+
+                    <!-- Replace single text input with categorized uploads -->
+                    <div class="form-group full-width">
+                        <h3 style="margin-top: 15px; margin-bottom: 5px; font-weight: 700; color: var(--text-main);">Upload Property Photos (7 photos minimum)</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                            Please select photos to upload. <strong>5 essential categories are required.</strong> Balcony, exterior and others are optional, but you must upload <strong>at least 7 photos in total.</strong>
+                        </p>
+                        
+                        <div class="photo-upload-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="upload-item">
+                                <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Bedroom Photo (Required) *</label>
+                                <input type="file" name="bedroomImage" accept="image/*" class="form-control" required />
+                            </div>
+                            <div class="upload-item">
+                                <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Bathroom Photo (Required) *</label>
+                                <input type="file" name="bathroomImage" accept="image/*" class="form-control" required />
+                            </div>
+                            <div class="upload-item">
+                                <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Living Room Photo (Required) *</label>
+                                <input type="file" name="livingRoomImage" accept="image/*" class="form-control" required />
+                            </div>
+                            <div class="upload-item">
+                                <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Kitchen Photo (Required) *</label>
+                                <input type="file" name="kitchenImage" accept="image/*" class="form-control" required />
+                            </div>
+                            <div class="upload-item">
+                                <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Common Area Photo (Required) *</label>
+                                <input type="file" name="commonImage" accept="image/*" class="form-control" required />
+                            </div>
+                            <div class="upload-item">
+                                <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Balcony Photo (Optional)</label>
+                                <input type="file" name="balconyImage" accept="image/*" class="form-control" />
+                            </div>
+                            <div class="upload-item">
+                                <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Exterior Photo (Optional)</label>
+                                <input type="file" name="exteriorImage" accept="image/*" class="form-control" />
+                            </div>
+                            <div class="upload-item">
+                                <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Extra Photo 1 (Optional)</label>
+                                <input type="file" name="extra1" accept="image/*" class="form-control" />
+                            </div>
+                            <div class="upload-item">
+                                <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Extra Photo 2 (Optional)</label>
+                                <input type="file" name="extra2" accept="image/*" class="form-control" />
+                            </div>
+                            <div class="upload-item">
+                                <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Extra Photo 3 (Optional)</label>
+                                <input type="file" name="extra3" accept="image/*" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label asp-for="Description">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe what makes your space unique..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">List Property</button>
+                    <a asp-action="Index" class="cancel-btn">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="hosting-tips">
+            <div class="tip-card">
+                <i class='bx bx-camera'></i>
+                <h3>Use high-quality photos</h3>
+                <p>Properties with professional-looking photos get 3x more bookings.</p>
+            </div>
+            <div class="tip-card">
+                <i class='bx bx-star'></i>
+                <h3>Set a fair price</h3>
+                <p>Check similar properties in your area to stay competitive.</p>
+            </div>
+            <div class="tip-card">
+                <i class='bx bx-message-square-detail'></i>
+                <h3>Be descriptive</h3>
+                <p>Highlight the unique features and amenities of your home.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .list-property-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .list-property-hero {
+        text-align: center;
+        margin-bottom: 60px;
+        padding: 60px 20px;
+        background: linear-gradient(135deg, var(--primary-light), var(--primary));
+        border-radius: 24px;
+        color: white;
+    }
+
+    .list-property-hero h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 15px;
+        font-family: 'Sora', sans-serif;
+    }
+
+    .list-property-hero .highlight {
+        color: #fff;
+        text-decoration: underline;
+        text-decoration-color: rgba(255,255,255,0.3);
+    }
+
+    .list-property-hero p {
+        font-size: 1.25rem;
+        opacity: 0.9;
+    }
+
+    .form-card-container {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 40px;
+    }
+
+    .form-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    .form-header {
+        margin-bottom: 30px;
+    }
+
+    .form-header h2 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .form-header p {
+        color: var(--text-muted);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    .full-width {
+        grid-column: span 2;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-main);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-main);
+        color: var(--text-main);
+        font-family: inherit;
+        transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px var(--primary-light);
+        outline: none;
+    }
+
+    .form-actions {
+        margin-top: 40px;
+        display: flex;
+        gap: 16px;
+    }
+
+    .submit-btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 16px 32px;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        flex: 1;
+    }
+
+    .submit-btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+
+    .cancel-btn {
+        padding: 16px 32px;
+        border-radius: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-decoration: none;
+        text-align: center;
+        border: 1px solid var(--border-color);
+        transition: all 0.2s ease;
+    }
+
+    .cancel-btn:hover {
+        background: var(--bg-hover);
+        color: var(--text-main);
+    }
+
+    .hosting-tips {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .tip-card {
+        padding: 24px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        text-align: center;
+    }
+
+    .tip-card i {
+        font-size: 2rem;
+        color: var(--primary);
+        margin-bottom: 12px;
+    }
+
+    .tip-card h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .tip-card p {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        line-height: 1.5;
+    }
+
+    @@media (max-width: 992px) {
+        .form-card-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .list-property-hero h1 {
+            font-size: 2.5rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .full-width {
+            grid-column: span 1;
+        }
+    }
+</style>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.querySelector('.modern-form');
+        form.addEventListener('submit', (e) => {
+            const fileInputs = form.querySelectorAll('input[type="file"]');
+            let uploadCount = 0;
+            fileInputs.forEach(input => {
+                if (input.files && input.files.length > 0) {
+                    uploadCount += input.files.length;
+                }
+            });
+
+            if (uploadCount < 7) {
+                e.preventDefault();
+                alert(`You must upload at least 7 photos in total. Currently selected: ${uploadCount}.\n\nPlease ensure you upload files for all 5 required categories (Bedroom, Bathroom, Living Room, Kitchen, Common Area) plus at least 2 optional or extra photos.`);
+            }
+        });
+    });
+</script>
+}
